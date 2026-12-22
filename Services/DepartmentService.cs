@@ -1,7 +1,7 @@
-using BlazorApp1.Data;
-using BlazorApp1.Model;
+using EFCoreBlazor.Data;
+using EFCoreBlazor.Model;
 using Microsoft.EntityFrameworkCore;
-namespace BlazorApp1.Services;
+namespace EFCoreBlazor.Services;
 
 public class DepartmentService
 {

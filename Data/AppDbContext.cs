@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using BlazorApp1.Model;
+using EFCoreBlazor.Model;
 
-namespace BlazorApp1.Data
+namespace EFCoreBlazor.Data
 {
 public class AppDbContext:DbContext
 {

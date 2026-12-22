@@ -1,8 +1,8 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace BlazorApp1.Migrations
+namespace EFCoreBlazor.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

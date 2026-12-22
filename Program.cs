@@ -1,6 +1,6 @@
-using BlazorApp1.Components;
-using BlazorApp1.Services;
-using BlazorApp1.Data;
+using EFCoreBlazor.Components;
+using EFCoreBlazor.Services;
+using EFCoreBlazor.Data;
 using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace BlazorApp1.Model
+namespace EFCoreBlazor.Model
 {
     public class Department
     {

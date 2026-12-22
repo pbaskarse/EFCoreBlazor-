@@ -1,8 +1,8 @@
-using BlazorApp1.Model;
-using BlazorApp1.Data;
+using EFCoreBlazor.Model;
+using EFCoreBlazor.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace BlazorApp1.Services;
+namespace EFCoreBlazor.Services;
 
 public class ProductService
 {

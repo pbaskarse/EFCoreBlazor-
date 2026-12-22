@@ -1,4 +1,4 @@
-namespace BlazorApp1.Model
+namespace EFCoreBlazor.Model
 {
 public class WeatherForecast
     {
