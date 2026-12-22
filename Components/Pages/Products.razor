@@ -1,0 +1,186 @@
+@page "/products"
+@rendermode InteractiveServer
+@using BlazorApp1.Model
+@using BlazorApp1.Services
+@inject ProductService ProductService
+
+<PageTitle>Manage Products</PageTitle>
+
+<h3>Products</h3>
+
+<!-- Create / Update Form -->
+<div class="card p-3 mb-4" style="max-width: 500px;">
+    <h5>@(isEditing ? "Edit Product" : "Add New Product")</h5>
+    <EditForm Model="currentProduct" OnValidSubmit="SaveProduct" OnInvalidSubmit="HandleInvalidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+        <div class="mb-4">
+            <label class="form-label">Product Name</label>
+            <InputText class="form-control" @bind-Value="currentProduct.Name" />
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Price</label>
+            <InputNumber class="form-control" @bind-Value="currentProduct.Price" />
+        </div>
+        
+
+        <button type="submit" class="btn btn-primary me-2">
+            @(isEditing ? "Update" : "Add")
+        </button>
+        @if (isEditing)
+        {
+            <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+        }
+       
+    </EditForm>
+    
+</div>
+
+<!-- Read / Delete Table -->
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in products)
+        {
+            <tr>
+                <td>@item.Id</td>
+                <td>@item.Name</td>
+                <td>@item.Price.ToString("C")</td>
+                <td>
+                    <button class="btn btn-sm btn-warning me-2" @onclick="() => EditProduct(item)">Edit</button>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteProduct(item.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@* @code {
+    private List<Product> products = new();
+    private Product currentProduct = new();
+    private bool isEditing = false;
+
+    protected override void OnInitialized()
+    {
+        LoadProducts();
+    }
+
+    private void LoadProducts()
+    {
+        products = ProductService.GetAll();
+    }
+
+    private void SaveProduct()
+    {
+        if (isEditing)
+        {
+            ProductService.Update(currentProduct);
+        }
+        else
+        {
+            ProductService.Add(currentProduct);
+        }
+
+        ResetForm();
+        LoadProducts();
+    }
+
+    private void EditProduct(Product product)
+    {
+        // Create a copy so table doesn't update until Save is clicked
+        currentProduct = new Product
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Price = product.Price
+        };
+        isEditing = true;
+    }
+
+    private void DeleteProduct(int id)
+    {
+        ProductService.Delete(id);
+        LoadProducts();
+    }
+
+    private void CancelEdit()
+    {
+        ResetForm();
+    }
+
+    private void ResetForm()
+    {
+        currentProduct = new Product();
+        isEditing = false;
+    }
+}
+ *@
+ @code {
+    private List<Product> products = new();
+    private Product currentProduct = new();
+    private bool isEditing = false;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    private async Task LoadProducts()
+    {
+        products = await ProductService.GetAllAsync();
+    }
+
+    private async Task SaveProduct()
+    {
+        if (isEditing)
+        {
+            await ProductService.UpdateAsync(currentProduct);
+        }
+        else
+        {
+            await ProductService.AddAsync(currentProduct);
+        }
+
+        ResetForm();
+        await LoadProducts();
+    }
+
+    private async Task HandleInvalidSubmit()
+    {
+       return; // You can add custom logic here if needed, e.g., logging or displaying a message
+    }
+
+    private void EditProduct(Product product)
+    {
+        currentProduct = new Product
+        {
+            Id = product.Id,
+            Name = product.Name,
+            Price = product.Price
+        };
+        isEditing = true;
+    }
+
+    private async Task DeleteProduct(int id)
+    {
+        await ProductService.DeleteAsync(id);
+        await LoadProducts();
+    }
+
+    private void CancelEdit() => ResetForm();
+
+    private void ResetForm()
+    {
+        currentProduct = new Product();
+        isEditing = false;
+    }
+}

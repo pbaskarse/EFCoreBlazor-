@@ -1,0 +1,72 @@
+﻿@page "/counter"
+@rendermode InteractiveServer
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<PageTitle>Counter</PageTitle>
+
+<h1>Counter</h1>
+
+<p role="status">Current count: @currentCount</p>
+
+<button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+
+<button class="btn btn-primary" @onclick="TriggerJs">Run JS</button>
+<p>Result: @sum</p>
+
+@code {
+    private IJSObjectReference? module;
+    private int sum;
+
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Path matches the folder structure of your .razor file
+            module = await JS.InvokeAsync<IJSObjectReference>(
+                "import", "./Components/Pages/Counter.razor.js");
+        }
+    }
+    @*  private async Task TriggerJs()
+    {
+        if (module is not null)
+        {
+            // Call void function
+            await module.InvokeVoidAsync("showGreeting", "Hello from Blazor!");
+
+            // Call function with return value
+            sum = await module.InvokeAsync<int>("addNumbers", 5, 10);
+        }
+    }
+
+ *@
+    private async Task TriggerJs()
+    {
+        // Use InvokeVoidAsync if the JS function returns nothing
+        await JS.InvokeVoidAsync("showGreeting", "Alex");
+
+        // Use InvokeAsync<T> if you need a return value
+        string result = await JS.InvokeAsync<string>("showGreeting", "Alex");
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+        {
+            try
+            {
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Ignored if the user closed the browser tab in InteractiveServer mode
+            }
+        }
+    }
+}

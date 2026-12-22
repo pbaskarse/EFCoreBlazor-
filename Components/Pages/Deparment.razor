@@ -1,0 +1,85 @@
+@page "/department"
+@rendermode InteractiveServer
+@using BlazorApp1.Model
+@using BlazorApp1.Services
+
+@inject DepartmentService DepartmentService
+
+<PageTitle>Department Details</PageTitle>
+<h3>Department</h3>
+<div class="card p-3 mb-4" style="max-width: 500px;">
+    <h5>@(isDeptEdit ? "Edit Department" : "Add New Department")</h5>
+    <EditForm Model="currentDepartment" OnValidSubmit="SaveDeparment" >
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" />
+
+       <div class="mb-3">
+        <label for="department" class="form-label">Department</label>
+        <InputSelect id="department" class="form-select" @bind-Value="currentDepartment.Deptid">
+            <option value="">-- Select Department --</option>
+            @foreach (var dept in DepartmentNames)
+            {
+                <option value="@dept.Id">@dept.Name</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="@(() => currentDepartment.Deptid)" />
+    </div>
+        <button type="submit" class="btn btn-primary me-2">
+            @(isDeptEdit ? "Update" : "Add")
+        </button>
+        @if (isDeptEdit)
+        {
+            <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+        }
+       
+    </EditForm>
+    </div>
+@code
+{
+    private List<Department> Departments = new();
+    private Department currentDepartment = new(); 
+
+    private List<DepartmentName> DepartmentNames = new()
+    {
+        new (){Id=1, Name="HR"},
+        new (){Id=2, Name="IT"}
+    };
+    private bool isDeptEdit = false;
+
+     protected override async Task OnInitializedAsync()
+    {
+        await LoadDepartments();    
+        }
+        private async Task LoadDepartments()
+        {
+            Departments = await DepartmentService.GetAllAsync();
+        }
+private async Task SaveDeparment()
+{
+    if (isDeptEdit)
+    {
+        await DepartmentService.UpdateAsync(currentDepartment);
+    }
+    else
+    {
+        await DepartmentService.AddAsync(currentDepartment);
+    }
+    
+    await LoadDepartments();
+}
+private async Task DeleteDeparment(int id)
+    {
+        await DepartmentService.DeleteAsync(id);
+        await LoadDepartments();
+    }
+    private async Task HandleInvalidSubmit()
+    {
+       return; // You can add custom logic here if needed, e.g., logging or displaying a message
+    }
+private void CancelEdit() => ResetForm();
+private void ResetForm()
+    {
+        currentDepartment = new Department();
+        isDeptEdit = false;
+    }
+}
